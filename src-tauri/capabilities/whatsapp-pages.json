@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/capability",
+  "identifier": "whatsapp-pages",
+  "description": "WhatsApp Web pages: full account management from the injected bar (resources/bar.js).",
+  "remote": {
+    "urls": ["https://web.whatsapp.com/*"]
+  },
+  "webviews": ["wa-*"],
+  "permissions": [
+    "allow-app-state",
+    "allow-add-account",
+    "allow-switch-account",
+    "allow-switch-index",
+    "allow-rename-account",
+    "allow-remove-account",
+    "allow-report-title"
+  ]
+}

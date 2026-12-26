@@ -1,0 +1,28 @@
+[package]
+name = "multiwhatsapp"
+version = "0.1.0"
+description = "WhatsApp Web desktop client with native multi-account support"
+edition = "2021"
+rust-version = "1.77.2"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+panic = "abort"
+strip = false
+
+[lib]
+name = "multiwhatsapp_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3", features = ["NSProcessInfo"] }
