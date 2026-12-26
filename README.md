@@ -60,7 +60,7 @@ npx tauri build        # produces .app + .dmg
 ```
 
 Output: `src-tauri/target/release/bundle/macos/MultiWhatsapp.app` and
-`src-tauri/target/release/bundle/dmg/MultiWhatsapp_0.1.0_aarch64.dmg`.
+`src-tauri/target/release/bundle/dmg/MultiWhatsapp_0.1.1_aarch64.dmg`.
 
 ## Notes
 

@@ -7,12 +7,18 @@ use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewBuilder, We
 
 /// Height of the injected in-page account bar, in logical pixels. The main
 /// window is just a stack of WhatsApp pages, each drawing this bar itself.
-pub const BAR_HEIGHT: f64 = 40.0;
+pub const BAR_HEIGHT: f64 = 44.0;
 
 const WA_URL: &str = "https://web.whatsapp.com/";
 
 /// Per-account unread counts, keyed by account id. Managed app state.
 pub type UnreadMap = Mutex<HashMap<String, u32>>;
+
+/// Currently visible account id. Managed app state, so switching hides only
+/// the one view that is actually on screen instead of issuing a hide to every
+/// other WKWebView on every click.
+#[derive(Default)]
+pub struct ActiveView(pub Mutex<Option<String>>);
 
 /// Injected into every WhatsApp page: the account bar (switch, add, rename,
 /// remove, dialogs), the Cmd/Ctrl+1..9 shortcut and the unread title reporter.
@@ -175,16 +181,24 @@ fn route_new_window(app: &AppHandle, url: tauri::Url) {
     let _ = view.eval(js);
 }
 
-/// Show exactly one account view (the active one) and hide the rest.
+/// Show exactly one account view (the active one) and hide the previously
+/// visible one. Showing the incoming view before hiding the outgoing one keeps
+/// the window from flashing empty during a switch.
 pub fn show_only(app: &AppHandle, active_id: &str) {
-    let file = accounts::load(app);
-    for account in accounts::sorted(&file) {
-        if let Some(view) = app.get_webview(&accounts::window_label(&account.id)) {
-            let _ = if account.id == active_id {
-                view.show()
-            } else {
-                view.hide()
-            };
+    let prev = {
+        let state = app.state::<ActiveView>();
+        let mut guard = state.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.replace(active_id.to_string())
+    };
+
+    if let Some(view) = app.get_webview(&accounts::window_label(active_id)) {
+        let _ = view.show();
+    }
+    if let Some(prev_id) = prev {
+        if prev_id != active_id {
+            if let Some(view) = app.get_webview(&accounts::window_label(&prev_id)) {
+                let _ = view.hide();
+            }
         }
     }
 }

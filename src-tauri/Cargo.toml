@@ -1,6 +1,6 @@
 [package]
 name = "multiwhatsapp"
-version = "0.1.0"
+version = "0.1.1"
 description = "WhatsApp Web desktop client with native multi-account support"
 edition = "2021"
 rust-version = "1.77.2"

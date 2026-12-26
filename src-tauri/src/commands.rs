@@ -1,4 +1,4 @@
-use crate::accounts::{self, Account};
+use crate::accounts::{self, Account, AccountsFile};
 use crate::views::{self, UnreadMap};
 use serde::Serialize;
 use std::sync::Mutex;
@@ -22,12 +22,11 @@ pub struct AppState {
     pub active: Option<String>,
 }
 
-fn state(app: &AppHandle) -> AppState {
-    let file = accounts::load(app);
+fn state_from(app: &AppHandle, file: &AccountsFile) -> AppState {
     let map = app.state::<UnreadMap>();
     let unread = map.lock().unwrap_or_else(|e| e.into_inner());
     AppState {
-        accounts: accounts::sorted(&file)
+        accounts: accounts::sorted(file)
             .into_iter()
             .map(|a: Account| AccountState {
                 unread: unread.get(&a.id).copied().unwrap_or(0),
@@ -36,8 +35,13 @@ fn state(app: &AppHandle) -> AppState {
                 name: a.name,
             })
             .collect(),
-        active: file.active,
+        active: file.active.clone(),
     }
+}
+
+fn state(app: &AppHandle) -> AppState {
+    let file = accounts::load(app);
+    state_from(app, &file)
 }
 
 /// Parse WhatsApp Web's document title, e.g. `(3) WhatsApp` -> 3.
@@ -106,12 +110,14 @@ pub async fn switch_account(
         return Err(format!("account not found: {id}"));
     }
     accounts::set_active(&mut file, &id);
-    accounts::save(&app, &file)?;
+    // Flip the visible webview first — this is the only part the user sees,
+    // and executing it before the disk write/focus call avoids a stutter.
     views::show_only(&app, &id);
+    accounts::save(&app, &file)?;
     if let Some(w) = app.get_window("main") {
         let _ = w.set_focus();
     }
-    Ok(state(&app))
+    Ok(state_from(&app, &file))
 }
 
 /// Cmd/Ctrl+1..9: switch to the Nth account (by display order). Returns

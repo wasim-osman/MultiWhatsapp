@@ -1,13 +1,18 @@
 {
   "name": "multiwhatsapp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "macOS WhatsApp Web desktop client with native multi-account support",
   "main": "index.js",
   "scripts": {
     "build": "tauri build",
     "dev": "tauri dev"
   },
-  "keywords": ["whatsapp", "tauri", "macos", "multi-account"],
+  "keywords": [
+    "whatsapp",
+    "tauri",
+    "macos",
+    "multi-account"
+  ],
   "author": "Wasim Osman",
   "license": "MIT",
   "type": "commonjs",

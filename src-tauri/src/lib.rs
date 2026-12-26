@@ -10,6 +10,7 @@ use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
         .manage(views::UnreadMap::default())
+        .manage(views::ActiveView::default())
         .manage(Mutations(std::sync::Mutex::new(())))
         .invoke_handler(tauri::generate_handler![
             commands::app_state,
@@ -32,10 +33,10 @@ pub fn run() {
                 }
             }
 
-            // The main window is a plain window; its content is entirely made of
-            // child webviews: one small local shell (the account bar) plus one
-            // WhatsApp Web view per account. Every account stays loaded and
-            // logged in in its own space; only the active one is visible.
+            // The main window is a plain window; its content is entirely made
+            // of child webviews: one WhatsApp Web view per account, each
+            // drawing the account bar. Every account stays loaded and logged
+            // in in its own space; only the active one is visible.
             let window = tauri::window::WindowBuilder::new(&handle, "main")
                 .title("MultiWhatsapp")
                 .inner_size(1100.0, 800.0)
